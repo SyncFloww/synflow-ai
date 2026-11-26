@@ -1,0 +1,32 @@
+name: Social publishing worker
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: social-publishing-worker
+  cancel-in-progress: false
+jobs:
+  check-due:
+    if: vars.SYNCFLOW_WORKER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Process up to five due actions
+        env:
+          WORKER_SECRET: ${{ secrets.SYNCFLOW_CRON_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${#WORKER_SECRET}" -lt 32 ]; then
+            echo 'Set SYNCFLOW_CRON_SECRET to the backend CRON_SECRET (minimum 32 characters).'
+            exit 1
+          fi
+          for attempt in 1 2 3 4 5; do
+            curl --silent --show-error --fail --max-time 75 \
+              --header "Authorization: Bearer ${WORKER_SECRET}" \
+              --output /dev/null \
+              https://api.syncfloww.com/api/social/meta/cron/
+          done

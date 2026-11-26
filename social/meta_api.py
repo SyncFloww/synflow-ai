@@ -218,9 +218,15 @@ class MetaComments(APIView):
 
 def send_publication(post):
     c = post.connection
+    if c.platform == 'linkedin':
+        from .linkedin_api import send_linkedin
+        return send_linkedin(post)
     if c.platform == 'tiktok':
         from .tiktok_api import send_tiktok
         return send_tiktok(post)
+    if c.platform not in ('facebook', 'instagram'):
+        post.status = 'needs_review'; post.save(update_fields=['status'])
+        raise MetaUnavailable('Unsupported publishing platform.')
     caption, image = post.caption, post.image_url
     try:
         c.refresh_from_db()

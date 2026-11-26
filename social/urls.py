@@ -15,6 +15,10 @@ from .tiktok_api import TikTokAccounts, TikTokCallback, TikTokCreator, TikTokDis
 from .inbox_api import FacebookInbox
 from .readiness import SocialReadiness
 
+from .planner_api import Plans, PlanBatch, PlanDetail, PlanAction, PlanExport, Examples
+
+from .linkedin_api import LinkedInAccounts, LinkedInCallback, LinkedInDisconnect, LinkedInPosts, LinkedInWorker
+
 router = DefaultRouter()
 router.register('brands', BrandViewSet, basename='brand')
 router.register('brand-profiles', BrandProfileViewSet, basename='brandprofile')
@@ -26,6 +30,17 @@ router.register('accounts', SocialAccountViewSet, basename='socialaccount')
 router.register('credentials', PlatformCredentialViewSet, basename='platformcredential')
 
 urlpatterns = [
+    path('linkedin/brands/<int:brand_id>/accounts/', LinkedInAccounts.as_view()),
+    path('linkedin/callback/', LinkedInCallback.as_view()),
+    path('linkedin/accounts/<int:account_id>/', LinkedInDisconnect.as_view()),
+    path('linkedin/accounts/<int:account_id>/posts/', LinkedInPosts.as_view()),
+    path('linkedin/accounts/<int:account_id>/worker/', LinkedInWorker.as_view()),
+    path('planner/<int:brand_id>/', Plans.as_view()),
+    path('planner/<int:brand_id>/batch/', PlanBatch.as_view()),
+    path('planner/<int:brand_id>/export/', PlanExport.as_view()),
+    path('planner/<int:brand_id>/examples/', Examples.as_view()),
+    path('planner/<int:brand_id>/<int:plan_id>/', PlanDetail.as_view()),
+    path('planner/<int:brand_id>/<int:plan_id>/<str:action>/', PlanAction.as_view()),
     path('readiness/', SocialReadiness.as_view()),
     path('meta/accounts/<int:account_id>/inbox/', FacebookInbox.as_view()),
     path('tiktok/brands/<int:brand_id>/accounts/', TikTokAccounts.as_view()),

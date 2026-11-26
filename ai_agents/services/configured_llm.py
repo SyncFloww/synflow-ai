@@ -15,8 +15,8 @@ class AIUnavailable(APIException):
 def generate_text(prompt, system_prompt='', json_output=False):
     provider = os.getenv('AI_PROVIDER', 'gemini').strip().lower()
     try:
-        if provider == 'huggingface':
-            token = os.getenv('HF_TOKEN') or os.getenv('HUGGINGFACE_API_KEY')
+        if provider in ('huggingface', 'groq'):
+            token = os.getenv('GROQ_API_KEY') if provider == 'groq' else (os.getenv('HF_TOKEN') or os.getenv('HUGGINGFACE_API_KEY'))
             model = os.getenv('AI_MODEL') or os.getenv('HUGGINGFACE_MODEL_DEFAULT')
             if not token or not model:
                 raise AIUnavailable('The AI provider is not configured yet.')
@@ -24,10 +24,13 @@ def generate_text(prompt, system_prompt='', json_output=False):
             payload = {'model': model, 'messages': messages, 'max_tokens': 1800, 'temperature': 0.7}
             if json_output:
                 payload['response_format'] = {'type': 'json_object'}
-            response = requests.post('https://router.huggingface.co/v1/chat/completions',
+            endpoint = 'https://api.groq.com/openai/v1/chat/completions' if provider == 'groq' else 'https://router.huggingface.co/v1/chat/completions'
+            response = requests.post(endpoint,
                 headers={'Authorization': f'Bearer {token}'}, json=payload, timeout=(5, 45))
             response.raise_for_status()
             data = response.json()
+            if data['choices'][0].get('finish_reason') == 'length':
+                raise AIUnavailable('The AI response exceeded its output limit. Shorten the request and try again.')
             text = data['choices'][0]['message']['content']
         elif provider == 'gemini':
             token = os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_GENAI_API_KEY')
@@ -48,6 +51,8 @@ def generate_text(prompt, system_prompt='', json_output=False):
                 })
             response.raise_for_status()
             data = response.json()
+            if data['candidates'][0].get('finishReason') == 'MAX_TOKENS':
+                raise AIUnavailable('The AI response exceeded its output limit. Shorten the request and try again.')
             text = ''.join(p.get('text', '') for p in data['candidates'][0]['content']['parts'] if not p.get('thought'))
         else:
             raise AIUnavailable('Choose a supported AI provider in the server settings.')
@@ -67,7 +72,7 @@ def generate_text(prompt, system_prompt='', json_output=False):
         messages = {
             400: 'The AI provider rejected the request. Check the configured model and API key restrictions.',
             401: 'The AI provider rejected its credentials. Check the backend API key.',
-            403: 'The AI provider denied access. Check the API key restrictions and model access for this Google project.',
+            403: 'The AI provider denied access. Check the API key restrictions and model access for this provider account.',
             404: 'The configured AI model was not found or is unavailable to this project. Check AI_MODEL.',
             429: 'The AI provider quota or rate limit has been reached. Check the provider project quota before retrying.',
         }

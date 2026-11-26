@@ -65,3 +65,14 @@ not a requirement to wait between tasks.
 - [ ] Precise/frequent scheduling and real-time webhooks.
 
 See FACEBOOK_TIKTOK_SETUP.md for setup and limitations.
+
+## Personal publishing launch — November 26
+
+See [current roadmap](plans/2026-11-26-personal-publishing.md) for the December milestones and full backlog, and [setup and acceptance](PERSONAL_PUBLISHING_SETUP.md) for variables and tests.
+
+- [x] Editorial calendar, approval/revision control, manual receipts and ICS export.
+- [x] Nine-platform content planning; platform selectors do not imply API support.
+- [x] LinkedIn member text OAuth/publishing/scheduling adapter.
+- [x] Groq inference option, consented writing examples and dataset export.
+- [x] Optional GitHub scheduled worker workflow (owner setup required).
+- [ ] Live platform and AI acceptance; reviews, documents and credentials remain pending.

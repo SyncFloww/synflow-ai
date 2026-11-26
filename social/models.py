@@ -315,3 +315,5 @@ class BrandIdea(models.Model):
 
 # Registered separately to keep the existing social adapters isolated.
 from .meta_models import MetaSession, MetaConnection, MetaPublication, MetaReply, MetaWorkerLease, InboxSend
+
+from .planner_models import ContentPlan, WritingExample

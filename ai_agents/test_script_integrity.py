@@ -16,7 +16,7 @@ class ScriptIntegrityTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='script-owner')
         self.workspace = Workspace.objects.create(name='Scripts', owner=self.user)
-        WorkspaceMember.objects.create(workspace=self.workspace, user=self.user, status='ACTIVE')
+        WorkspaceMember.objects.create(workspace=self.workspace, user=self.user, status='ACTIVE', role='OWNER')
         self.brand = Brand.objects.create(workspace=self.workspace, name='Bakery')
         BrandProfile.objects.create(brand=self.brand, products_services=['Sourdough'], do_not_say=['Guaranteed weight loss'])
         BrandVoice.objects.create(brand=self.brand, tone='Warm', goal='Local sales')
@@ -61,4 +61,12 @@ class ScriptIntegrityTests(TestCase):
         client.force_authenticate(self.user)
         response = client.post('/api/ai/scripts/generate/', {**self.params, 'brand': 99999}, format='json')
         self.assertEqual(response.status_code, 400)
+        self.assertFalse(AIJob.objects.exists())
+
+    def test_non_manager_cannot_generate(self):
+        WorkspaceMember.objects.filter(workspace=self.workspace, user=self.user).update(role='MEMBER')
+        client = APIClient()
+        client.force_authenticate(self.user)
+        response = client.post('/api/ai/scripts/generate/', {**self.params, 'brand': self.brand.id}, format='json')
+        self.assertEqual(response.status_code, 403)
         self.assertFalse(AIJob.objects.exists())
