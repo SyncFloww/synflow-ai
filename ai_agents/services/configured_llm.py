@@ -15,7 +15,13 @@ class AIUnavailable(APIException):
 def generate_text(prompt, system_prompt='', json_output=False):
     provider = os.getenv('AI_PROVIDER', 'gemini').strip().lower()
     try:
-        if provider in ('huggingface', 'groq'):
+        if provider == 'syncflow':
+            from .owned_model import generate_owned
+            data, model = generate_owned(prompt, system_prompt, json_output)
+            if data['choices'][0].get('finish_reason') != 'stop':
+                raise AIUnavailable('The Syncflow model could not finish this response. Shorten the request and try again.')
+            text = data['choices'][0]['message']['content']
+        elif provider in ('huggingface', 'groq'):
             token = os.getenv('GROQ_API_KEY') if provider == 'groq' else (os.getenv('HF_TOKEN') or os.getenv('HUGGINGFACE_API_KEY'))
             model = os.getenv('AI_MODEL') or os.getenv('HUGGINGFACE_MODEL_DEFAULT')
             if not token or not model:

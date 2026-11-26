@@ -22,6 +22,14 @@ def usage_snapshot(workspace):
     provider = os.getenv('AI_PROVIDER', 'gemini').strip().lower()
     model = os.getenv('AI_MODEL', '') or (os.getenv('HUGGINGFACE_MODEL_DEFAULT', '') if provider == 'huggingface' else '')
     key = (os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_GENAI_API_KEY')) if provider == 'gemini' else (os.getenv('HF_TOKEN') or os.getenv('HUGGINGFACE_API_KEY')) if provider == 'huggingface' else ''
+    if provider == 'syncflow':
+        from .owned_model import model_config
+        try:
+            _, key, model = model_config()
+        except ValueError:
+            key = ''
+    elif provider == 'groq':
+        key = os.getenv('GROQ_API_KEY')
     return {'workspace': workspace.id, 'daily_limit': daily_limit(), 'used': used,
             'remaining': max(0, daily_limit() - used), 'resets_at': reset,
             'completed': counts.get('COMPLETED', 0), 'failed': counts.get('FAILED', 0),

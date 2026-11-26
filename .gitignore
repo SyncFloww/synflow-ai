@@ -210,3 +210,7 @@ __marimo__/
 private-training-split/
 reviewed.jsonl
 evaluation*.jsonl
+private-model-run*/
+model_lab/**/*.safetensors
+model_lab/**/*.bin
+model_lab/**/checkpoint-*/
